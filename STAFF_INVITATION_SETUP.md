@@ -191,7 +191,7 @@ The system uses these role IDs (from the Roles table):
 
 | ID | Name | Scope | Description |
 |----|------|-------|-------------|
-| 1 | Customer | system | Regular guest/customer |
+| 1 | User | system | Regular guest/user |
 | 2 | Admin | system | System administrator |
 | 3 | Owner | hotel | Hotel owner |
 | 4 | Manager | hotel | Hotel manager |

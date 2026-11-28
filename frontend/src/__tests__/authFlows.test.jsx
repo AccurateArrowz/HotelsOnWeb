@@ -63,7 +63,7 @@ describe('Authentication flows', () => {
     fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'Doe' } });
     fireEvent.change(screen.getByLabelText(/^email address$/i), { target: { value: 'new@example.com' } });
     fireEvent.change(screen.getByLabelText(/phone number/i), { target: { value: '1234567890' } });
-    fireEvent.change(screen.getByLabelText(/i am a/i), { target: { value: 'customer' } });
+    fireEvent.change(screen.getByLabelText(/i am a/i), { target: { value: 'user' } });
     fireEvent.change(screen.getByLabelText(/^create password$/i), { target: { value: 'password123' } });
     fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'password123' } });
 
@@ -75,7 +75,7 @@ describe('Authentication flows', () => {
         lastName: 'Doe',
         email: 'new@example.com',
         phone: '1234567890',
-        role: 'customer',
+        role: 'user',
         password: 'password123',
       });
     });

@@ -5,7 +5,7 @@ import './index.css';
 import { BrowserRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store } from './app/store/store';
-import { AuthProvider } from '@features/auth/AuthProvider';
+import { AuthProvider } from '@features/auth';
 import { ToastProvider, ToastListener } from '@shared/utils/toast';
 import { ToastContainer } from '@shared/components/Toast';
 

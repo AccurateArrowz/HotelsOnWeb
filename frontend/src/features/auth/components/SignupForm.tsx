@@ -64,7 +64,7 @@ const SignupForm = ({ onSuccess, onSwitchToLogin }: SignupFormProps) => {
       phone: '',
       password: '',
       confirmPassword: '',
-      role: 'customer',
+      role: 'user',
     },
   });
 
@@ -211,9 +211,9 @@ const SignupForm = ({ onSuccess, onSwitchToLogin }: SignupFormProps) => {
           <div className="role-toggle-group">
             <button
               type="button"
-              className={`role-toggle-btn ${roleValue === 'customer' ? 'active' : ''}`}
-              onClick={() => setValue('role', 'customer')}
-              aria-pressed={roleValue === 'customer'}
+              className={`role-toggle-btn ${roleValue === 'user' ? 'active' : ''}`}
+              onClick={() => setValue('role', 'user')}
+              aria-pressed={roleValue === 'user'}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

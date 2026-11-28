@@ -51,12 +51,12 @@ export class AuthController {
       throw HttpError.conflict('Email already registered');
     }
 
-    // Map role string to roleId (customer=1, admin=2, owner=3)
+    // Map role string to roleId (user=1, admin=2, owner=3)
     const roleMap: Record<string, number> = {
-      'customer': 1,
+      'user': 1,
       'owner': 3,
     };
-    const roleId = roleMap[role || 'customer'] ;
+    const roleId = roleMap[role || 'user'] ;
 
     // Create user
     const user = await User.create({
@@ -79,7 +79,7 @@ export class AuthController {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        role: role || 'customer',
+        role: role || 'user',
       },
       accessToken,
     });
@@ -117,7 +117,7 @@ export class AuthController {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        role: user.role?.name || 'customer',
+        role: user.role?.name || 'user',
       },
       accessToken,
     });
@@ -200,7 +200,7 @@ export class AuthController {
       firstName: user.firstName,
       lastName: user.lastName,
       phone: user.phone,
-      role: user.role?.name || 'customer',
+      role: user.role?.name || 'user',
     });
   });
 }

@@ -2,7 +2,7 @@
  * User roles constants
  */
 export const USER_ROLE = {
-  CUSTOMER: 'customer',
+  CUSTOMER: 'user',
   ADMIN: 'admin',
   OWNER: 'owner',
   MANAGER: 'manager',
@@ -11,13 +11,4 @@ export const USER_ROLE = {
 
 export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
 
-/**
- * Role entity type
- */
-export interface Role {
-  id: number;
-  name: string;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
+

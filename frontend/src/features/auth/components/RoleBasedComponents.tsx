@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { Loading } from '@shared/components';
+import { UserRole } from '@hotelsonweb/shared';
 
 interface RequireAuthProps {
   children: ReactNode;
@@ -30,14 +31,14 @@ export const RequireAuth = ({ children, redirectTo = '/login', onRequireLogin }:
 
 interface RequireRoleProps {
   children: ReactNode;
-  role: string;
+  allowedRoles: UserRole[];
   redirectTo?: string;
   fallback?: ReactNode;
 }
 
 export const RequireRole = ({
   children,
-  role,
+  allowedRoles,
   redirectTo = '/unauthorized',
   fallback,
 }: RequireRoleProps) => {
@@ -52,7 +53,7 @@ export const RequireRole = ({
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (user?.role !== role) {
+  if (user?.role && !allowedRoles.includes(user.role)) {
     if (fallback !== undefined) {
       return <>{fallback}</>;
     }

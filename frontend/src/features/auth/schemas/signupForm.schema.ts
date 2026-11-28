@@ -25,7 +25,7 @@ export const SignupFormSchema = z
       ),
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password'),
-    role: z.enum(['customer', 'owner']).default('customer'),
+    role: z.enum(['user', 'owner']).default('user'),
   })
   .superRefine(({ password, confirmPassword }, ctx) => {
     if (password !== confirmPassword) {

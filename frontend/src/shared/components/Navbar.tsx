@@ -37,7 +37,7 @@ const Navbar = () => {
         <div className={`nav-links ${isMobileMenuOpen ? 'mobile-open' : ''}`} id="mobile-nav-menu">
           {user && user.role === 'owner' &&
                 <Link to="/my-hotel" onClick={closeMobileMenu}>My Hotel</Link>}
-              {user && user.role === 'customer'  &&
+              {user && user.role === 'user'  &&
                 <Link to="/my-bookings" onClick={closeMobileMenu}>My Bookings</Link>
               }
 
@@ -47,6 +47,17 @@ const Navbar = () => {
                   <Link to="/admin/hotel-requests" onClick={closeMobileMenu}>Hotel Requests</Link>
                 </>
           }
+
+          {(!user || user.role === 'owner' || user.role === 'user') && (
+            <Link
+              to="/list-property"
+              className="list-property-link"
+              onClick={closeMobileMenu}
+            >
+              <span className="list-property-icon">🏨</span>
+              List Your Property
+            </Link>
+          )}
           <div className="auth-section">
             {!isAuthenticated && <AuthButton />}
             {isAuthenticated && (

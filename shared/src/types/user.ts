@@ -1,4 +1,4 @@
-import type { Role } from './role';
+import type { UserRole } from './role';
 
 /**
  * User entity (sanitized - no password hash)
@@ -12,5 +12,5 @@ export interface User {
   roleId: number | null;
   createdAt: string;
   updatedAt: string;
-  role: Role;
+  role: UserRole;
 }

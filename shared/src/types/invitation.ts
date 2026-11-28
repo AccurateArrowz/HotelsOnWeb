@@ -1,6 +1,6 @@
 import type { User } from './user';
 import type { Hotel } from './hotel';
-import type { Role } from './role';
+import type { UserRole } from './role';
 
 /**
  * Invitation status constants
@@ -36,7 +36,7 @@ export interface Invitation {
   // Optional nested associations
   hotel?: Hotel;
   inviter?: User;
-  role?: Role;
+  role?: UserRole;
   acceptedBy?: User;
   cancelledByUser?: User;
 }
