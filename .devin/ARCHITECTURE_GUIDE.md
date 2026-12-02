@@ -411,4 +411,3 @@ app.use('/api/rbac', rbacRoutes);
 
 - `BACKEND_OVERVIEW.md` - Quick reference guide
 - `API_DOCUMENTATION.md` - Detailed endpoint documentation and response shapes
-- `BACKEND_MIGRATION_TO_TS.md` - TypeScript migration notes
