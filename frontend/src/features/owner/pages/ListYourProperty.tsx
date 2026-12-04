@@ -12,6 +12,7 @@ interface PropertyData {
   street: string;
   city: string;
   country: string;
+  businessRegistrationNumber: string;
   amenities: string[];
   images: File[];
 }
@@ -26,6 +27,7 @@ const ListYourProperty = () => {
     street: '',
     city: '',
     country: '',
+    businessRegistrationNumber: '',
     amenities: [],
     images: []
   });
@@ -74,6 +76,7 @@ const ListYourProperty = () => {
         street: propertyData.street,
         city: propertyData.city,
         country: propertyData.country,
+        businessRegistrationNumber: propertyData.businessRegistrationNumber,
         amenities: propertyData.amenities,
         imageUrls
       }).unwrap();
@@ -85,6 +88,7 @@ const ListYourProperty = () => {
         street: '',
         city: '',
         country: '',
+        businessRegistrationNumber: '',
         amenities: [],
         images: []
       });
@@ -123,12 +127,11 @@ const ListYourProperty = () => {
     );
   }
 
-  if (user && (user as User).role !== 'owner') {
+  if (user && (user as User).role !== 'user') {
     return (
       <div style={{ padding: '2rem', textAlign: 'center' }}>
         <h1>List Your Property</h1>
-        <p>You need to have a hotel owner account to list properties.</p>
-        <p>Please contact support to upgrade your account.</p>
+        <p>You need to have a user account to list properties. Admins cannot list properties</p>
       </div>
     );
   }
@@ -195,14 +198,16 @@ const ListYourProperty = () => {
             name="description"
             value={propertyData.description}
             onChange={handleInputChange}
-            rows={4}
+            rows={2}
             style={{
               width: '100%',
               padding: '0.5rem',
               border: '1px solid #ccc',
               borderRadius: '4px',
               fontSize: '1rem',
-              resize: 'vertical'
+              resize: 'vertical',
+              minHeight: '60px',
+              maxHeight: '160px',
             }}
           />
         </div>
@@ -270,6 +275,29 @@ const ListYourProperty = () => {
               }}
             />
           </div>
+        </div>
+        
+        <div style={{ marginBottom: '1rem' }}>
+          <label htmlFor="businessRegistrationNumber" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
+            Business Registration Number *
+          </label>
+          <input
+            type="text"
+            id="businessRegistrationNumber"
+            name="businessRegistrationNumber"
+            value={propertyData.businessRegistrationNumber}
+            onChange={handleInputChange}
+            required
+            placeholder="e.g. 123456789"
+            style={{
+              width: '100%',
+              padding: '0.5rem',
+              border: '1px solid #ccc',
+              borderRadius: '4px',
+              fontSize: '1rem'
+            }}
+          />
+          <small>Enter your official business or company registration number</small>
         </div>
         
         <div style={{ marginBottom: '1rem' }}>
@@ -342,14 +370,5 @@ const ListYourProperty = () => {
   );
 };
 
-const ListYourPropertyWithAuth = () => {
-  return (
-    <RequireAuth redirectTo="/login">
-      <RequireRole role="owner" redirectTo="/unauthorized">
-        <ListYourProperty />
-      </RequireRole>
-    </RequireAuth>
-  );
-};
 
-export default ListYourPropertyWithAuth;
+export default ListYourProperty;

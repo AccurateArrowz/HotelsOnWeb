@@ -69,18 +69,6 @@ export class HotelRepository extends BaseRepository<Hotel> {
   }
 
   /**
-   * Find hotels by city
-   */
-  async findByCity(city: string, limit: number = 20, offset: number = 0): Promise<Hotel[]> {
-    return this.findAll({
-      where: { city: { [Op.iLike]: `%${city}%` }, isActive: true },
-      limit,
-      offset,
-      order: [['createdAt', 'DESC']],
-    });
-  }
-
-  /**
    * Get hotel statistics
    */
   async getStatistics(): Promise<any> {

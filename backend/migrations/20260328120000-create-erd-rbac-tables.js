@@ -8,7 +8,6 @@ module.exports = {
         id SERIAL PRIMARY KEY,
         key VARCHAR(255) NOT NULL UNIQUE,
         name VARCHAR(255) NOT NULL,
-        scope VARCHAR(255) NOT NULL,
         "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
@@ -79,16 +78,6 @@ module.exports = {
       );
     `);
 
-    // Minimal role seeds (no permission seeds per your instruction)
-    await queryInterface.sequelize.query(`
-      INSERT INTO "Roles"(key, name, scope, "createdAt", "updatedAt") VALUES
-        ('customer', 'Customer', 'system', NOW(), NOW()),
-        ('admin', 'Admin', 'system', NOW(), NOW()),
-        ('owner', 'Owner', 'hotel', NOW(), NOW()),
-        ('manager', 'Manager', 'hotel', NOW(), NOW()),
-        ('receptionist', 'Receptionist', 'hotel', NOW(), NOW())
-      ON CONFLICT (key) DO NOTHING;
-    `);
 
     // Enforce: only users with 'hotelOwner' role can be inserted into HotelOwners.
     await queryInterface.sequelize.query(`

@@ -8,6 +8,7 @@ import {
   type QueryReturnValue,
 } from '@reduxjs/toolkit/query/react';
 import { toast } from '@shared/utils/toast';
+import { getApiErrorMessage } from '@shared/utils/getApiErrorMessage';
 import { SuccessResponse, ErrorResponse } from '@hotelsonweb/shared';
 
 // interface SuccessResponse<T> {
@@ -140,21 +141,33 @@ const baseQueryWithResponseHandler = async (
   // Handle error responses
   if (result.error) {
     const errorData = result.error.data as ErrorResponse | undefined;
-    if (errorData && typeof errorData === 'object') {
-      if (errorData.success === false) {
-        return {
-          data: undefined,
-          error: {
-            status: result.error.status,
-            data: {
-              message: errorData.message || 'An error occurred',
-              errors: errorData.errors || null,
-            },
+    if (errorData && typeof errorData === 'object' && errorData.success === false) {
+      return {
+        data: undefined,
+        error: {
+          status: result.error.status,
+          data: {
+            message: errorData.message || 'An error occurred',
+            errors: errorData.errors || null,
           },
-          meta: result.meta,
-        } as BaseQueryResult;
-      }
+        },
+        meta: result.meta,
+      } as BaseQueryResult;
     }
+
+    // Handle network errors (FETCH_ERROR, TIMEOUT_ERROR, PARSING_ERROR, or raw 500 without JSON)
+    const fallbackMessage = getApiErrorMessage(result.error);
+    return {
+      data: undefined,
+      error: {
+        status: result.error.status,
+        data: {
+          message: fallbackMessage,
+          errors: null,
+        },
+      },
+      meta: result.meta,
+    } as BaseQueryResult;
   }
 
   return result as BaseQueryResult;

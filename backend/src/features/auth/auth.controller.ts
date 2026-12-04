@@ -51,10 +51,9 @@ export class AuthController {
       throw HttpError.conflict('Email already registered');
     }
 
-    // Map role string to roleId (user=1, admin=2, owner=3)
+    // Map role string to roleId (user=1) //admin should not be regsitered from the ui
     const roleMap: Record<string, number> = {
       'user': 1,
-      'owner': 3,
     };
     const roleId = roleMap[role || 'user'] ;
 

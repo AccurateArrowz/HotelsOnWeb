@@ -52,23 +52,21 @@ function App() {
               } />
 
             <Route path="/booking/:id" element={
-              <RequireRole role="owner">
+              <RequireRole allowedRoles={['user']}>
                 <div>Booking component placeholder</div>
               </RequireRole>
             } />
             <Route path="/list-property" element={
-              <RequireRole role="owner">
                 <ListYourProperty />
-              </RequireRole>
             } />
             <Route path="/my-hotel" element={
-              <RequireRole role="owner">
+              <RequireRole allowedRoles={['user']}>
                 <MyHotel />
               </RequireRole>
             } />
            
             <Route path="/admin/hotel-requests" element={
-              <RequireRole role='admin'>
+              <RequireRole allowedRoles={['admin']}>
                 <HotelRequestsPage />
               </RequireRole>
             } />

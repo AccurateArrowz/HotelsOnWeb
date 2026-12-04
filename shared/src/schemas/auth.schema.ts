@@ -44,7 +44,7 @@ export const RegisterSchema = z.object({
     .max(20, 'Phone number is too long')
     .regex(/^\+?[0-9\s\-().]+$/, 'Phone number contains invalid characters'),
   password: passwordSchema,
-  role: z.enum(['user', 'owner']).optional().default('user'),
+  role: z.enum(['user']).optional().default('user'),
 });
 
 /**
