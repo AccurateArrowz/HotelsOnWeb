@@ -1,5 +1,5 @@
 import { RoomType } from './roomType';
-import type { User } from './user';
+import type { User } from './auth';
 
 /**
  * Hotel image entity

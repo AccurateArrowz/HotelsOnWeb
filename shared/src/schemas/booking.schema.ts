@@ -3,10 +3,10 @@ import { z } from 'zod';
 /**
  * Room selection schema for bookings
  */
-export const RoomSelectionSchema = z.object({
+export const RoomTypeSelectionsSchema = z.array(z.object({
   roomTypeId: z.number().int().positive('Room Type ID must be a positive integer'),
   quantity: z.number().int().positive('Quantity must be at least 1'),
-});
+}));
 
 /**
  * Create booking request schema
@@ -17,7 +17,7 @@ export const CreateBookingSchema = z.object({
     checkInDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Check-in date must be in YYYY-MM-DD format'),
     checkOutDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Check-out date must be in YYYY-MM-DD format'),
     specialRequests: z.string().max(500, 'Special requests must not exceed 500 characters').optional(),
-    roomSelections: z.array(RoomSelectionSchema).min(1, 'At least one room type must be selected'),
+    roomSelections: RoomTypeSelectionsSchema.min(1, 'At least one room type must be selected'),
   }).refine((data) => {
     const checkIn = new Date(data.checkInDate);
     const checkOut = new Date(data.checkOutDate);
@@ -40,6 +40,6 @@ export const PaymentSchema = z.object({
 /**
  * Inferred types from schemas
  */
-export type RoomSelection = z.infer<typeof RoomSelectionSchema>;
+export type roomSelections = z.infer<typeof RoomTypeSelectionsSchema>;
 export type CreateBookingInput = z.infer<typeof CreateBookingSchema>['body'];
 export type PaymentInput = z.infer<typeof PaymentSchema>['body'];

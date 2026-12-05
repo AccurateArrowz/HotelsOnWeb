@@ -56,6 +56,10 @@ export default class HotelRequest extends Model {
   @Column(DataType.ENUM('pending', 'approved', 'rejected', 'under_review'))
   declare status: string;
 
+  @AllowNull(false)
+  @Column(DataType.STRING)
+  declare businessRegistrationNumber: string;
+
   @AllowNull(true)
   @Column(DataType.TEXT)
   declare rejectionReason: string | null;

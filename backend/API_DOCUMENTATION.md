@@ -208,7 +208,7 @@ Register a new user account.
   "email": "suresh.nepal@example.com",
   "phone": "+1234567890",
   "password": "securePassword123",
-  "role": "customer" // Optional: defaults to 'customer'
+  "role": "user" // Optional: defaults to 'user'
 }
 ```
 
@@ -223,7 +223,7 @@ Register a new user account.
     "lastName": "Doe",
     "email": "john.doe@example.com",
     "phone": "+1234567890",
-    "role": "customer",
+    "role": "user",
     "roleId": 1,
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
@@ -258,7 +258,7 @@ Authenticate a user and receive a JWT token.
     "firstName": "Suresh",
     "lastName": "Nepal",
     "email": "suresh.nepal@example.com",
-    "role": "customer",
+    "role": "user",
     "roleId": 1,
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }

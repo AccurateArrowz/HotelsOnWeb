@@ -1,6 +1,6 @@
-import type { User } from './user';
+import type { User } from './auth';
 import type { Hotel } from './hotel';
-import type { UserRole } from './role';
+import type { UserRole } from './auth';
 
 /**
  * Invitation status constants

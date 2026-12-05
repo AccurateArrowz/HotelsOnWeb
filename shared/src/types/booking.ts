@@ -1,4 +1,4 @@
-import type { User } from './user';
+import type { User } from './auth';
 import type { Hotel } from './hotel';
 import type { Room } from './room';
 import type { RoomType } from './roomType';

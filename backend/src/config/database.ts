@@ -5,7 +5,19 @@ import { models } from '../models';
 
 dotenv.config();
 
-const isProduction = process.env.NODE_ENV === 'production';
+function isLocalDatabase(): boolean {
+  const configuredHost = process.env.DATABASE_URL
+    ? (() => {
+        try {
+          return new URL(process.env.DATABASE_URL).hostname;
+        } catch {
+          return '';
+        }
+      })()
+    : process.env.DB_HOST || '';
+
+  return ['localhost', '127.0.0.1', '::1', '[::1]'].includes(configuredHost.toLowerCase());
+}
 
 function validateIndividualConfig() {
   const required = ['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST'];
@@ -16,15 +28,14 @@ function validateIndividualConfig() {
 }
 
 function createSequelizeInstance(): Sequelize {
+  const useSsl = !isLocalDatabase();
   const sequelizeConfig = {
     dialect: 'postgres' as const,
     dialectModule: pg,
     logging: false,
     dialectOptions: {
-      ssl: {
-        require: true,
-        rejectUnauthorized: false
-      },
+      // Local PostgreSQL commonly has SSL disabled; remote Neon connections require it.
+      ssl: useSsl ? { require: true, rejectUnauthorized: false } : false,
       connectTimeout: 60000 // 60 seconds to allow Neon to wake up
     },
     pool: {

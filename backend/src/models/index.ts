@@ -5,6 +5,7 @@
 // Auth models
 export { default as User } from '@/features/auth/models/User';
 export { default as RefreshToken } from '@/features/auth/models/RefreshToken';
+export { default as OtpCode } from '@/features/auth/models/OtpCode';
 
 // Hotel models
 export { default as Hotel } from '@/features/hotel/models/Hotel';
@@ -41,6 +42,7 @@ export const models = [
   // Auth
   require('@/features/auth/models/User').default,
   require('@/features/auth/models/RefreshToken').default,
+  require('@/features/auth/models/OtpCode').default,
   // Hotel
   require('@/features/hotel/models/Hotel').default,
   require('@/features/hotel/models/HotelImage').default,

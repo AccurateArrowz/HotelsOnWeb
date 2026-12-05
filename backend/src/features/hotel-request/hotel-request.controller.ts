@@ -52,10 +52,14 @@ export class HotelRequestController {
       throw HttpError.unauthorized();
     }
 
-    const { hotelName, city, address, description, phone, email } = req.body;
+    const { hotelName, city, address, description, phone, email, businessRegistrationNumber } = req.body;
 
     if (!hotelName || !city || !address) {
       throw HttpError.badRequest('Hotel name, city, and address are required');
+    }
+
+    if (!businessRegistrationNumber) {
+      throw HttpError.badRequest('Business registration number is required');
     }
 
     const request = await this.hotelRequestService.createRequest(
@@ -66,6 +70,7 @@ export class HotelRequestController {
         description,
         phone,
         email,
+        businessRegistrationNumber,
       },
       req.userId
     );
