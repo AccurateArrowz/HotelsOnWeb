@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { RegisterSchema, passwordSchema } from '@hotelsonweb/shared';
+import { registerSchema, passwordSchema } from '@hotelsonweb/shared';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 
 export const SignupFormSchema = z
   .object({
-    firstName: RegisterSchema.shape.firstName,
-    lastName: RegisterSchema.shape.lastName,
-    email: RegisterSchema.shape.email,
+    firstName: registerSchema.shape.firstName,
+    lastName: registerSchema.shape.lastName,
+    email: registerSchema.shape.email,
     phone: z
       .string()
       .min(1, 'Phone number is required')

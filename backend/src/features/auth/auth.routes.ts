@@ -4,8 +4,8 @@ import { authenticateToken } from '@/middleware/auth.middleware';
 import { validate } from '@/middleware/validate.middleware';
 import {
   ForgotPasswordSchema,
-  LoginSchema,
-  RegisterSchema,
+  loginSchema,
+  registerSchema,
   ResendVerificationOtpSchema,
   ResetPasswordSchema,
   VerifyEmailOtpSchema,
@@ -15,7 +15,7 @@ import {
 const router = Router();
 const authController = new AuthController();
 
-router.post('/register', validate({ body: RegisterSchema }), authController.register);
+router.post('/register', validate({ body: registerSchema }), authController.register);
 router.post('/verify-email', validate({ body: VerifyEmailOtpSchema }), authController.verifyEmail);
 router.post('/resend-verification-otp', validate({ body: ResendVerificationOtpSchema }), authController.resendVerificationOtp);
 
@@ -23,7 +23,7 @@ router.post('/forgot-password', validate({ body: ForgotPasswordSchema }), authCo
 router.post('/verify-reset-otp', validate({ body: VerifyResetOtpSchema }), authController.verifyResetOtp);
 router.post('/reset-password', validate({ body: ResetPasswordSchema }), authController.resetPassword);
 
-router.post('/login', validate({ body: LoginSchema }), authController.login);
+router.post('/login', validate({ body: loginSchema }), authController.login);
 
 router.post('/refresh', authController.refresh);
 
