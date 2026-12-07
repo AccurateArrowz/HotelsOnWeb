@@ -346,7 +346,7 @@ export class AuthController {
     const accessToken = this.authService.generateToken(user);
     const refreshToken = await this.authService.generateRefreshToken(user.id);
     this.setRefreshTokenCookie(res, refreshToken);
-    const managesHotel = (user.hotelOwners?.length ?? 0) > 0;
+    const managesHotels = (user.hotelOwners?.length ?? 0) > 0;
 
     return ApiResponseHandler.success<AuthResponse>(res, {
       user: {
@@ -354,11 +354,14 @@ export class AuthController {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        phone: user.phone,
         isEmailVerified: user.isEmailVerified,
-        role: user.role?.name || 'user',
+        createdAt: user.createdAt.toISOString(),
+        updatedAt: user.updatedAt.toISOString(),
+        role: user.role?.name === 'admin' ? 'admin' : 'user',
+        managesHotels,
       },
       accessToken,
-      managesHotel,
     });
   });
 

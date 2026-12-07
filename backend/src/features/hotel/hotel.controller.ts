@@ -114,9 +114,9 @@ export class HotelController {
     const limitNum = Math.min(parseInt(limit as string) || 20, 100);
     const offsetNum = parseInt(offset as string) || 0;
 
-    const hotels = await this.hotelService.searchHotels(q as string, limitNum, offsetNum);
+    const result = await this.hotelService.getHotels(q as string, limitNum, offsetNum);
 
-    return ApiResponseHandler.success(res, hotels);
+    return ApiResponseHandler.success(res, result.data);
   });
 
   /**

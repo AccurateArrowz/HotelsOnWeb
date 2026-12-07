@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { InvitationService } from './invitation.service';
 import { ApiResponseHandler, asyncHandler, AuthenticatedRequest } from '@/common';
 import { HttpError } from '@/common/http-error';
-import { CreateInvitationSchema, AcceptInvitationSchema } from '@hotelsonweb/shared';
+import { createInvitationSchema, acceptInvitationSchema } from '@hotelsonweb/shared';
 
 /**
  * Invitation controller for staff invitation endpoints
@@ -27,7 +27,7 @@ export class InvitationController {
     const hotelId = parseInt(req.params.hotelId as string);
 
     // Validate input
-    const validation = CreateInvitationSchema.safeParse({ invitedEmail, roleId });
+    const validation = createInvitationSchema.safeParse({ invitedEmail, roleId });
     if (!validation.success) {
       const errors = validation.error.errors.map((err) => ({
         field: err.path.join('.'),
@@ -90,7 +90,7 @@ export class InvitationController {
     const { firstName, lastName, password, phone } = req.body as any;
 
     // Validate input
-    const validation = AcceptInvitationSchema.safeParse({
+    const validation = acceptInvitationSchema.safeParse({
       token,
       firstName,
       lastName,

@@ -24,4 +24,6 @@ export interface Room {
   status: RoomStatus;
   createdAt: string;
   updatedAt: string;
+  hotel?: Hotel;
+  roomType?: RoomType;
 }

@@ -80,7 +80,7 @@ export class InvitationService {
       invitedEmail,
       hotel.name,
       `${inviter.firstName} ${inviter.lastName}`,
-      role.description || role.name,
+      role.label || role.name,
       acceptLink
     );
 
@@ -215,7 +215,7 @@ export class InvitationService {
       invitation.invitedEmail,
       invitation.hotel!.name,
       `${invitation.inviter!.firstName} ${invitation.inviter!.lastName}`,
-      invitation.role!.description || invitation.role!.name,
+      invitation.role!.label || invitation.role!.name,
       acceptLink
     );
 
@@ -284,7 +284,7 @@ export class InvitationService {
     return {
       email: invitation.invitedEmail,
       hotelName: invitation.hotel?.name || '',
-      roleName: invitation.role?.description || invitation.role?.name || '',
+      roleName: invitation.role?.label || invitation.role?.name || '',
       inviterName: invitation.inviter ? `${invitation.inviter.firstName} ${invitation.inviter.lastName}` : 'Unknown',
     };
   }

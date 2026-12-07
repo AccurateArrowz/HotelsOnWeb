@@ -14,8 +14,9 @@ export interface RoomType {
   children: number;
   createdAt: string;
   updatedAt: string;
-  availableRooms: number;
-  isAvailable: boolean;
+  availableRooms?: number;
+  isAvailable?: boolean;
+  hotel?: Hotel;
 }
 
 export type SelectedRoomTypes = Array<{roomTypeId: string, count: number}>
