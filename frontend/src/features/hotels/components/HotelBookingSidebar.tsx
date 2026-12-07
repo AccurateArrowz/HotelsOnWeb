@@ -1,16 +1,13 @@
-import React from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { RoomType } from '@hotelsonweb/shared';
-import useRoomSelections from '../hooks/useRoomSelections';
+import React from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import useRoomSelections from "../hooks/useRoomSelections";
 
 interface HotelBookingSidebarProps {
   sidebarPrice: number;
-  selectedRoomType: RoomType | null;
   checkIn: Date | null;
   checkOut: Date | null;
   setDateRange: (dates: [Date | null, Date | null]) => void;
-  setSelectedRoomType: (roomType: RoomType | null) => void;
   nights: number;
   subtotal: number;
   SERVICE_FEE: number;
@@ -29,15 +26,17 @@ export const HotelBookingSidebar: React.FC<HotelBookingSidebarProps> = ({
   total,
   handleBookNow,
 }) => {
-    const {roomSelections} = useRoomSelections();
-  
+  const { roomSelections } = useRoomSelections();
+
   return (
     <aside className="hotel-booking-sidebar">
       <div className="sidebar-card">
-        <div className="sidebar-price-row">
-          <span className="sidebar-price">Rs.{sidebarPrice.toLocaleString()}</span>
+        {/* <div className="sidebar-price-row">
+          <span className="sidebar-price">
+            Rs.{sidebarPrice.toLocaleString()}
+          </span>
           <span className="sidebar-price-label"> / night</span>
-        </div>
+        </div> */}
 
         <div className="sidebar-dates">
           <div className="sidebar-date-field">
@@ -80,7 +79,8 @@ export const HotelBookingSidebar: React.FC<HotelBookingSidebarProps> = ({
           <div className="sidebar-breakdown">
             <div className="breakdown-row">
               <span>
-                Rs.{sidebarPrice.toLocaleString()} × {nights} night{nights !== 1 ? 's' : ''}
+                Rs.{sidebarPrice.toLocaleString()} × {nights} night
+                {nights !== 1 ? "s" : ""}
               </span>
               <span>Rs.{subtotal.toLocaleString()}</span>
             </div>
@@ -95,10 +95,20 @@ export const HotelBookingSidebar: React.FC<HotelBookingSidebarProps> = ({
             </div>
           </div>
         )}
-    {roomSelections.map(selection=> (
-      <p>{`roomTypeId-${selection.roomTypeId}: ${selection.count}`} </p>
-    ))}
-        <button type="button" className="sidebar-book-btn" onClick={handleBookNow}>
+        {import.meta.env.DEV && (
+          <>
+            <p>Development Note : </p>
+            {roomSelections.map((selection) => (
+              <p key={selection.roomTypeId}>{`roomTypeId-${selection.roomTypeId}: ${selection.count}`} </p>
+            ))}
+          </>
+        )}
+        
+        <button
+          type="button"
+          className="sidebar-book-btn"
+          onClick={handleBookNow}
+        >
           Book Now
         </button>
         <p className="sidebar-no-charge">You won't be charged yet</p>

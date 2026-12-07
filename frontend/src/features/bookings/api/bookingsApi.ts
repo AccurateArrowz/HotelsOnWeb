@@ -1,4 +1,5 @@
 import { baseApi } from '@app/store/baseApi';
+import type { Booking as SharedBooking } from '@hotelsonweb/shared';
 
 export interface BookingRoom {
   id: number;
@@ -46,7 +47,7 @@ export interface Booking {
 
 export interface CreateBookingRequest {
   hotelId: number;
-  roomSelections?: Array<{
+  roomSelections: Array<{
     roomTypeId: number;
     quantity: number;
   }>;
@@ -112,14 +113,18 @@ export const bookingsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: 'Booking', id }],
     }),
 
-    createBooking: builder.mutation<CreateBookingResponse, CreateBookingRequest>({
+    createBooking: builder.mutation<SharedBooking, CreateBookingRequest>({
       query: (body) => ({
         url: '/bookings',
         method: 'POST',
         body,
       }),
-      transformResponse: (response: { data: CreateBookingResponse }) => response.data,
-      invalidatesTags: [{ type: 'Booking', id: 'LIST' }],
+      transformResponse: (response: { data: SharedBooking }) => response.data,
+      invalidatesTags: (_result, _error, { hotelId }) => [
+        { type: 'Booking', id: 'LIST' },
+        'Booking',
+        { type: 'Hotel', id: hotelId },
+      ],
     }),
 
     processPayment: builder.mutation<PaymentResponse, { id: number; paymentMethod: string }>({

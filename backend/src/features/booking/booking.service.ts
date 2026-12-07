@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { BookingRepository } from './booking.repository';
 import { HttpError } from '@/common/http-error';
 import Booking from '@/features/booking/models/Booking';
@@ -51,37 +52,93 @@ export class BookingService {
   }): Promise<BookingType> {
     return getSequelize().transaction(async (transaction) => {
       const nights = this.getNights(data.checkInDate, data.checkOutDate);
-      const roomTypeIds = data.roomSelections.map(({ roomTypeId }) => roomTypeId);
+
+      // Aggregate quantities per roomTypeId in case duplicate entries are sent
+      const requestedByRoomType = new Map<number, number>();
+      for (const selection of data.roomSelections) {
+        requestedByRoomType.set(
+          selection.roomTypeId,
+          (requestedByRoomType.get(selection.roomTypeId) ?? 0) + selection.quantity
+        );
+      }
+
+      const uniqueRoomTypeIds = [...requestedByRoomType.keys()];
       const roomTypes = await RoomType.findAll({
-        where: { id: [...new Set(roomTypeIds)], hotelId: data.hotelId },
+        where: { id: uniqueRoomTypeIds, hotelId: data.hotelId, isActive: true },
+        include: [{ association: 'rooms' }],
         transaction,
       });
       const roomTypeById = new Map(roomTypes.map((roomType) => [roomType.id, roomType]));
 
-      if (roomTypeById.size !== new Set(roomTypeIds).size) {
-        throw HttpError.badRequest('One or more selected room types do not belong to this hotel');
+      if (roomTypeById.size !== uniqueRoomTypeIds.length) {
+        throw HttpError.badRequest('One or more selected room types are unavailable or do not belong to this hotel');
       }
 
-      const totalPrice = data.roomSelections.reduce((sum, selection) => {
+      // Verify room availability against overlapping non-cancelled bookings
+      const overlappingBookings = await this.bookingRepository.findOverlappingBookings(
+        data.hotelId,
+        data.checkInDate,
+        data.checkOutDate,
+        transaction
+      );
+
+      const bookedCounts = new Map<number, number>();
+      for (const existing of overlappingBookings) {
+        for (const bookingRoom of existing.bookingRooms ?? []) {
+          bookedCounts.set(
+            bookingRoom.roomTypeId,
+            (bookedCounts.get(bookingRoom.roomTypeId) ?? 0) + bookingRoom.quantity
+          );
+        }
+      }
+
+      for (const [roomTypeId, requestedQty] of requestedByRoomType) {
+        const roomType = roomTypeById.get(roomTypeId)!;
+        const totalRooms = roomType.rooms?.length ?? 0;
+        const alreadyBooked = bookedCounts.get(roomTypeId) ?? 0;
+        const availableRooms = Math.max(0, totalRooms - alreadyBooked);
+
+        if (requestedQty > availableRooms) {
+          throw HttpError.conflict(
+            `Only ${availableRooms} room(s) available for ${roomType.name} on the selected dates`
+          );
+        }
+      }
+
+      const normalizedSelections = [...requestedByRoomType.entries()].map(
+        ([roomTypeId, quantity]) => ({ roomTypeId, quantity })
+      );
+
+      const totalPrice = normalizedSelections.reduce((sum, selection) => {
         return sum + Number(roomTypeById.get(selection.roomTypeId)!.basePrice) * selection.quantity * nights;
       }, 0);
+
+      const roundedTotalPrice = Number(totalPrice.toFixed(2));
 
       const booking = await Booking.create({
         userId: data.userId,
         hotelId: data.hotelId,
+        bookingNumber: this.generateBookingNumber(),
         checkInDate: data.checkInDate,
         checkOutDate: data.checkOutDate,
         specialRequests: data.specialRequests ?? null,
-        totalPrice: Number(totalPrice.toFixed(2)),
+        totalPrice: roundedTotalPrice,
+        totalAmount: roundedTotalPrice,
         status: 'pending',
       }, { transaction });
 
-      await BookingRoom.bulkCreate(data.roomSelections.map((selection) => ({
-        bookingId: booking.id,
-        roomTypeId: selection.roomTypeId,
-        quantity: selection.quantity,
-        pricePerNight: String(roomTypeById.get(selection.roomTypeId)!.basePrice),
-      })), { transaction });
+      await BookingRoom.bulkCreate(normalizedSelections.map((selection) => {
+        const roomType = roomTypeById.get(selection.roomTypeId)!;
+        const unitPrice = Number(roomType.basePrice);
+        return {
+          bookingId: booking.id,
+          roomTypeId: selection.roomTypeId,
+          quantity: selection.quantity,
+          pricePerNight: String(roomType.basePrice),
+          numberOfNights: nights,
+          totalPrice: (unitPrice * selection.quantity * nights).toFixed(2),
+        };
+      }), { transaction });
 
       const created = await Booking.findByPk(booking.id, {
         include: [{ association: 'bookingRooms', include: [{ association: 'assignments' }] }],
@@ -206,6 +263,10 @@ export class BookingService {
     return nights;
   }
 
+  private generateBookingNumber(): string {
+    return `BK-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+  }
+
   /**
    * Format booking response - converts ORM instance to shared type
    */
@@ -213,6 +274,7 @@ export class BookingService {
     const bookingJson = booking.toJSON() as any;
     return {
       id: bookingJson.id,
+      bookingNumber: bookingJson.bookingNumber,
       userId: bookingJson.userId,
       hotelId: bookingJson.hotelId,
       checkInDate: bookingJson.checkInDate,

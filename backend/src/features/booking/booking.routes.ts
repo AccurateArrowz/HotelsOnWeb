@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { BookingController } from './booking.controller';
 import { authenticateToken } from '@/middleware/auth.middleware';
+import { validate } from '@/common';
+import { createBookingSchema } from '@hotelsonweb/shared';
 
 const router = Router();
 const bookingController = new BookingController();
@@ -35,7 +37,7 @@ router.get('/', authenticateToken, bookingController.getBookingsByUser);
  * POST /bookings
  * Create new booking
  */
-router.post('/', authenticateToken, bookingController.createBooking);
+router.post('/', [authenticateToken, validate({body: createBookingSchema})], bookingController.createBooking);
 
 /**
  * PUT /bookings/:id

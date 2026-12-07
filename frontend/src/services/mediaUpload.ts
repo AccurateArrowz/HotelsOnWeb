@@ -1,4 +1,5 @@
 import ImageKit from 'imagekit-javascript';
+import { store } from '@app/store/store';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
 
@@ -33,13 +34,27 @@ const getImageKitClient = () => {
 export const uploadFile = async ({ file, fileName, folder }: UploadFileParams) => {
   const imagekit = getImageKitClient();
 
+  const token = store.getState().auth.accessToken;
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${API_BASE_URL}/media/auth`, {
     method: 'GET',
     credentials: 'include',
+    headers,
   });
 
   if (!res.ok) {
-    throw new Error('Failed to get media auth');
+    let errorMsg = 'Failed to get media authorization';
+    try {
+      const errJson = await res.json();
+      if (errJson.message) errorMsg = errJson.message;
+    } catch {
+      // ignore json parse error
+    }
+    throw new Error(errorMsg);
   }
 
   const auth: AuthResponse = await res.json();

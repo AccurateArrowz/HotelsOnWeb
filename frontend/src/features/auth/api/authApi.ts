@@ -2,6 +2,7 @@ import { baseApi } from '@app/store/baseApi';
 import {
   type SignupFormValues,
 } from '../schemas/signupForm.schema';
+import { AuthResponse } from '@hotelsonweb/shared';
 interface LoginRequest {
   email: string;
   password: string;
@@ -9,23 +10,14 @@ interface LoginRequest {
 
 type SignupRequest = Omit<SignupFormValues, "confirmPassword">
 
-interface AuthUser {
+interface ProfileResponse {
   id: number;
   email: string;
   firstName: string;
   lastName: string;
   phone?: string;
   role: string;
-  roleId?: number;
 }
-
-interface AuthResponse {
-  user: AuthUser;
-  accessToken?: string;
-  token?: string;
-}
-
-interface ProfileResponse extends AuthUser {}
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({

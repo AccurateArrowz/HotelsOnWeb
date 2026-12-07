@@ -161,6 +161,30 @@
   animation: shake 0.3s ease;
 }
 
+/* Proactive dates-prompt banner */
+.dates-prompt-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-color: #fefce8;
+  border: 1px solid #fef08a;
+  color: #854d0e;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.93rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.dates-prompt-banner .dates-prompt-icon {
+  flex-shrink: 0;
+  color: #d97706;
+}
+
+.dates-prompt-banner p {
+  margin: 0;
+}
+
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   25%       { transform: translateX(-4px); }

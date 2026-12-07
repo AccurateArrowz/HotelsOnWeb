@@ -6,6 +6,7 @@ interface CreateHotelRequestRequest {
   address: string;
   city: string;
   country: string;
+  businessRegistrationNumber: string;
   starRating?: number;
   amenities?: string[];
 }

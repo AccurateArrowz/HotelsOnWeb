@@ -48,7 +48,7 @@ function RoomsSelector({ roomType, showDatesNotSelectedWarning }: RoomsSelectorP
   if (roomType.availableRooms == null) { // availableRoomTypes would be undefined when the dates would not have been selected and thus, no reponse from availability endpoint
     return <select
             aria-label={`Rooms for room type ${roomType.name}`}
-            value=""
+            defaultValue=""
             onClick={showDatesNotSelectedWarning}
             className='w-4'
           >
@@ -98,13 +98,12 @@ export default function RoomTypeRow({ roomType, showDatesNotSelectedWarning }: R
   const chips = getRoomChips(roomType.name);
   const adultCapacity = roomType.adults ?? null;
   const childrenCapacity = roomType.children ?? null;
-  const unavailable = !roomType.isAvailable;
-
+  const unavailable = roomType.availableRooms === 0;
 
   return (
     <tr
       key={roomType.id}
-      className={`room-row } ${unavailable ? "room-row--unavailable" : ""}`}
+      className={`room-row ${unavailable ? "room-row--unavailable" : ""}`}
     >
       <td className="room-name-cell">
         <div className="room-name">{roomType.name}</div>

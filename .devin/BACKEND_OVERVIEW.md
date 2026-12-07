@@ -157,8 +157,8 @@ All routes are defined in `src/features/<feature>/<feature>.routes.ts` and mount
 const router = Router();
 const authController = new AuthController();
 
-router.post('/register', validateBody(RegisterSchema), authController.register);
-router.post('/login', validateBody(LoginSchema), authController.login);
+router.post('/register', validateBody(registerSchema), authController.register);
+router.post('/login', validateBody(loginSchema), authController.login);
 router.post('/refresh', authController.refresh);
 router.post('/logout', authenticateToken, authController.logout);
 router.get('/profile', authenticateToken, authController.getProfile);

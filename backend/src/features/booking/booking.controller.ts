@@ -54,16 +54,6 @@ export class BookingController {
 
     const { hotelId, checkInDate, checkOutDate, specialRequests, roomSelections } = req.body;
 
-    if (!Number.isInteger(hotelId) || !checkInDate || !checkOutDate || !Array.isArray(roomSelections) || roomSelections.length === 0) {
-      throw HttpError.badRequest('Hotel ID, valid dates, and at least one room selection are required');
-    }
-
-    const selectionsValid = roomSelections.every((selection: any) =>
-      Number.isInteger(selection.roomTypeId) && selection.roomTypeId > 0
-      && Number.isInteger(selection.quantity) && selection.quantity > 0
-    );
-    if (!selectionsValid) throw HttpError.badRequest('Room selections must include a room type ID and positive quantity');
-
     const booking = await this.bookingService.createBooking({
       userId: req.userId,
       hotelId,

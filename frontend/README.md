@@ -18,7 +18,8 @@ Runs on `http://localhost:5173`.
 | `npm run dev` | Vite dev server with HMR |
 | `npm run build` | Production build to `dist/` |
 | `npm run preview` | Preview production build |
-| `npm run test` | Run Jest tests |
+| `npm test` | Run frontend tests once with Vitest |
+| `npm run test:watch` | Run Vitest in watch mode |
 | `npm run lint` | ESLint validation |
 
 ## Tech Stack
@@ -32,7 +33,7 @@ Runs on `http://localhost:5173`.
 - **Forms**: React Hook Form + Zod
 - **Icons**: Lucide React
 - **Charts**: Recharts
-- **Testing**: Jest + React Testing Library
+- **Testing**: Vitest + React Testing Library
 
 ## Project Structure
 
@@ -128,16 +129,16 @@ ImageKit integration with authentication:
 
 ```bash
 # Run all tests
-npm run test
+npm test
 
 # Watch mode
-npm run test -- --watch
+npm run test:watch
 
 # Coverage report
-npm run test -- --coverage
+npm test -- --coverage
 ```
 
-Test files co-located with source files: `Component.test.tsx`
+See [TESTING.md](./TESTING.md) for test priorities and coverage guidance. Tests are co-located with the feature they protect: `Component.test.tsx`.
 
 ## Build Configuration
 

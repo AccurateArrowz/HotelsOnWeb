@@ -1,9 +1,11 @@
 import React from 'react';
+import { Calendar } from 'lucide-react';
 import { RoomType } from '@hotelsonweb/shared';
 import { RoomTypesTable } from './RoomTypesTable';
 
 interface RoomTypesSectionProps {
   roomTypes: RoomType[];
+  hasSelectedDates: boolean;
   showDatesNotSelectedWarning: (event: React.MouseEvent<HTMLSelectElement>) => void;
   errorRef: React.RefObject<HTMLDivElement>;
   tableRef: React.RefObject<HTMLDivElement>;
@@ -14,6 +16,7 @@ interface RoomTypesSectionProps {
 
 export const RoomTypesSection: React.FC<RoomTypesSectionProps> = ({
   roomTypes,
+  hasSelectedDates,
   showDatesNotSelectedWarning,
   errorRef,
   tableRef,
@@ -24,6 +27,14 @@ export const RoomTypesSection: React.FC<RoomTypesSectionProps> = ({
   return (
     <div className="roomTypes-section" ref={tableRef}>
       <h2>Available Rooms</h2>
+
+      {!hasSelectedDates && !datesNotSelectedError && !roomsNotSelectedError && (
+        <div className="dates-prompt-banner">
+          <p>
+            Please select your dates to view room availability and pricing for your stay.
+          </p>
+        </div>
+      )}
 
       {(datesNotSelectedError || roomsNotSelectedError) && (
         <div className="dates-required-msg" ref={errorRef}>

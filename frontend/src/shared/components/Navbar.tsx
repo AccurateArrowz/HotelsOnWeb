@@ -35,7 +35,7 @@ const Navbar = () => {
         )}
 
         <div className={`nav-links ${isMobileMenuOpen ? 'mobile-open' : ''}`} id="mobile-nav-menu">
-          {user && user.role === 'owner' &&
+          {user && user.managesHotels &&
                 <Link to="/my-hotel" onClick={closeMobileMenu}>My Hotel</Link>}
               {user && user.role === 'user'  &&
                 <Link to="/my-bookings" onClick={closeMobileMenu}>My Bookings</Link>
@@ -48,7 +48,7 @@ const Navbar = () => {
                 </>
           }
 
-          {(!user || user.role === 'owner' || user.role === 'user') && (
+          {(!user || !user.managesHotels) && (
             <Link
               to="/list-property"
               className="list-property-link"

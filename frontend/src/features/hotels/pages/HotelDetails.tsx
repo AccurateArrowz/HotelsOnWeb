@@ -2,11 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { RoomType, Hotel, HotelImage } from '@hotelsonweb/shared';
 import { useGetHotelByIdQuery, useLazyGetHotelAvailabilityQuery } from '../api';
-import type { HotelAvailabilityData, RoomTypeAvailability } from '@hotelsonweb/shared';
-interface ApiError {
-  data?: { message?: string };
-  error?: string;
-}
+import type { RoomTypeAvailability } from '@hotelsonweb/shared';
+import { useCreateBookingMutation } from '@bookings/api';
 import { useAuth, LoginForm, SignupForm } from '@features/auth';
 import { Modal, Loading, ImageCarousel, TryAgainButton } from '@shared/components';
 import { getApiErrorMessage } from '@shared/utils/getApiErrorMessage';
@@ -18,9 +15,10 @@ import {
   HotelAmenities,
   RoomTypesSection,
   HotelBookingSidebar,
-  HotelBookingModal,
+  HotelBookingConfirmation,
 } from '../components';
 import useRoomSelections from '../hooks/useRoomSelections';
+import { calculatePricing } from '../utils/calculatePricing';
 
 const HotelDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -33,10 +31,9 @@ const HotelDetailsPage = () => {
   const [authenticationMode, setAuthenticationMode] = useState<'login' | 'signup' | null>(null);
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('credit_card');
-  const [paymentInProgress, setPaymentInProgress] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [confirmationNumber, setConfirmationNumber] = useState('');
+  const [bookingError, setBookingError] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null]);
   const [checkIn, checkOut] = dateRange;
 
@@ -45,8 +42,8 @@ const HotelDetailsPage = () => {
 
   const errorRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const bookingTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const {roomSelections} = useRoomSelections();
+  const { roomSelections, clearRoomSelections } = useRoomSelections();
+  const [createBooking, { isLoading: isCreatingBooking }] = useCreateBookingMutation();
 
   useEffect(() => {
     if ((datesNotSelectedError || roomsNotSelectedError) && errorRef.current) {
@@ -54,15 +51,7 @@ const HotelDetailsPage = () => {
     }
   }, [datesNotSelectedError, roomsNotSelectedError]);
 
-  useEffect(() => {
-    return () => {
-      if (bookingTimerRef.current) {
-        window.clearTimeout(bookingTimerRef.current);
-      }
-    };
-  }, []);
-
-  const SERVICE_FEE = 250;
+  const SERVICE_FEE = 0;
 
   useEffect(() => {
     if (checkIn && checkOut && id) {
@@ -121,15 +110,23 @@ const HotelDetailsPage = () => {
     : otherImages.map((img: HotelImage) => img.imageUrl);
 
   const nights = calculateNights(checkIn, checkOut);
-  const minBasePrice = typedHotel.roomTypes?.length
-    ? Math.min(...typedHotel.roomTypes.map((r: RoomType) => r.basePrice))
-    : 0;
-
-  const sidebarPrice = minBasePrice;
-  const subtotal = nights > 0 ? sidebarPrice * nights : 0;
-  const total = subtotal > 0 ? subtotal + SERVICE_FEE : 0;
-
   const baseRoomTypes = typedHotel.roomTypes || [];
+  const { perNightTotal: sidebarPrice, subtotal, total } = calculatePricing({
+    roomSelections,
+    roomTypes: baseRoomTypes,
+    nights,
+    serviceFee: SERVICE_FEE,
+  });
+
+  const selectedRooms = roomSelections
+    .filter((selection) => selection.count > 0)
+    .map((selection) => ({
+      roomType: baseRoomTypes.find(
+        (rt: RoomType) => String(rt.id) === String(selection.roomTypeId)
+      ),
+      count: selection.count,
+    }))
+    .filter((item): item is { roomType: RoomType; count: number } => Boolean(item.roomType));
   const availabilityMap: Record<string, RoomTypeAvailability> = {}; //contains
   if (roomTypeWithAvailableRooms) {
       roomTypeWithAvailableRooms.forEach((rt) => {
@@ -139,11 +136,12 @@ const HotelDetailsPage = () => {
 
   const mergedRoomTypes: RoomType[] = baseRoomTypes.map((rt: RoomType) => {
     const avail = availabilityMap[rt.id];
+    const availableRooms = avail?.availableRooms ?? null;
 
     return {
       ...rt,
-      availableRooms: avail?.availableRooms ?? null,
-      isAvailable:  (avail?.availableRooms ?? 0) > 0,
+      availableRooms,
+      isAvailable: (availableRooms ?? 0) > 0,
     };
   });
 
@@ -157,56 +155,71 @@ const HotelDetailsPage = () => {
     scrollToError(errorRef);
   };
 
-
-    // console.log('from HotelDetails page, authenticationfMode', authenticationMode);
-
   const handleBookNow = () => {
-    // if (!checkIn || !checkOut){
-    //   setDatesNotSelectedError("Please Select dates to get available rooms")
-    // }
-    // if (roomSelections.length === 0) {
-    //   console.log('from handleBookNow, roomSelections: ', roomSelections)
-    //   setRoomsNotSelectedError('Please select a room type before booking.');
-    //   scrollToError(errorRef);
-    //   return;
-    // }
-    if (!isAuthenticated) {
-      console.log('is not authenticated')
-      setAuthenticationMode("login");
+    if (!checkIn || !checkOut || nights <= 0) {
+      setDatesNotSelectedError('Please select check-in and check-out dates first');
+      scrollToError(errorRef);
       return;
     }
+    if (selectedRooms.length === 0) {
+      setRoomsNotSelectedError('Please select a room type before booking.');
+      scrollToError(errorRef);
+      return;
+    }
+    if (!isAuthenticated) {
+      setAuthenticationMode('login');
+      return;
+    }
+    setRoomsNotSelectedError('');
+    setBookingError(null);
     setBookingConfirmed(false);
     setConfirmationNumber('');
-    setPaymentMethod('credit_card');
     setBookingModalOpen(true);
   };
 
   const handleConfirmBooking = async () => {
-    setPaymentInProgress(true);
-    setRoomsNotSelectedError('');
-
-    if (bookingTimerRef.current) {
-      window.clearTimeout(bookingTimerRef.current);
+    if (!id || !checkIn || !checkOut || selectedRooms.length === 0 || nights <= 0) {
+      return;
     }
 
-    bookingTimerRef.current = window.setTimeout(() => {
-      const bookingCode = `BK-${Math.floor(100000 + Math.random() * 900000)}`;
-      setConfirmationNumber(bookingCode);
+    setBookingError(null);
+    setRoomsNotSelectedError('');
+
+    try {
+      const createdBooking = await createBooking({
+        hotelId: Number(id),
+        checkInDate: formatDate(checkIn),
+        checkOutDate: formatDate(checkOut),
+        roomSelections: selectedRooms.map(({ roomType, count }) => ({
+          roomTypeId: Number(roomType.id),
+          quantity: count,
+        })),
+      }).unwrap();
+
+      setConfirmationNumber(createdBooking.bookingNumber || `BK-${createdBooking.id}`);
       setBookingConfirmed(true);
-      setPaymentInProgress(false);
-      bookingTimerRef.current = null;
-    }, 1400);
+
+      fetchAvailability({
+        hotelId: Number(id),
+        checkInDate: formatDate(checkIn),
+        checkOutDate: formatDate(checkOut),
+      });
+    } catch (err) {
+      setBookingError(getApiErrorMessage(err, 'Failed to confirm booking. Please try again.'));
+    }
   };
 
   const handleCloseBookingModal = () => {
-    if (bookingTimerRef.current) {
-      window.clearTimeout(bookingTimerRef.current);
-      bookingTimerRef.current = null;
+    if (isCreatingBooking) {
+      return;
+    }
+    if (bookingConfirmed) {
+      clearRoomSelections();
     }
     setBookingModalOpen(false);
-    setPaymentInProgress(false);
     setBookingConfirmed(false);
     setConfirmationNumber('');
+    setBookingError(null);
   };
 
   return (
@@ -234,6 +247,7 @@ const HotelDetailsPage = () => {
 
           <RoomTypesSection
             roomTypes={mergedRoomTypes}
+            hasSelectedDates={Boolean(checkIn && checkOut)}
             showDatesNotSelectedWarning={showDatesNotSelectedWarning}
             errorRef={errorRef}
             tableRef={tableRef}
@@ -276,21 +290,28 @@ const HotelDetailsPage = () => {
         </Modal>
       )}
 
-      <HotelBookingModal
+      <Modal
         isOpen={bookingModalOpen}
         onClose={handleCloseBookingModal}
-        hotelName={typedHotel.name}
-        checkIn={checkIn}
-        checkOut={checkOut}
-        nights={nights}
-        total={total}
-        paymentMethod={paymentMethod}
-        setPaymentMethod={setPaymentMethod}
-        paymentInProgress={paymentInProgress}
-        handleConfirmBooking={handleConfirmBooking}
-        bookingConfirmed={bookingConfirmed}
-        confirmationNumber={confirmationNumber}
-      />
+        size="lg"
+        className="booking-confirmation-modal"
+      >
+        <HotelBookingConfirmation
+          hotelName={typedHotel.name}
+          selectedRooms={selectedRooms}
+          checkIn={checkIn}
+          checkOut={checkOut}
+          nights={nights}
+          total={total}
+          handleConfirmBooking={handleConfirmBooking}
+          paymentInProgress={isCreatingBooking}
+          bookingConfirmed={bookingConfirmed}
+          confirmationNumber={confirmationNumber}
+          bookingError={bookingError}
+          onCancel={handleCloseBookingModal}
+          onDone={handleCloseBookingModal}
+        />
+      </Modal>
     </div>
   );
 };

@@ -30,6 +30,10 @@ export default function useRoomSelections() {
     });
   };
 
-  return { roomSelections, updateRoomSelections };
+  const clearRoomSelections = () => {
+    setRoomSelections([]);
+  };
+
+  return { roomSelections, updateRoomSelections, clearRoomSelections };
 }
 

@@ -6,6 +6,7 @@ import {
   PrimaryKey,
   AutoIncrement,
   AllowNull,
+  Unique,
   ForeignKey,
   BelongsTo,
   HasMany,
@@ -35,6 +36,11 @@ export default class Booking extends Model {
   declare hotelId: number;
 
   @AllowNull(false)
+  @Unique
+  @Column(DataType.STRING)
+  declare bookingNumber: string;
+
+  @AllowNull(false)
   @Column(DataType.DATE)
   declare checkInDate: Date;
 
@@ -53,6 +59,10 @@ export default class Booking extends Model {
   @AllowNull(false)
   @Column(DataType.DECIMAL(10, 2))
   declare totalPrice: number;
+
+  @AllowNull(false)
+  @Column(DataType.DECIMAL(10, 2))
+  declare totalAmount: number;
 
   @AllowNull(true)
   @Column(DataType.STRING)

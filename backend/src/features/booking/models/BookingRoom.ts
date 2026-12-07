@@ -40,6 +40,14 @@ export default class BookingRoom extends Model {
   @Column(DataType.DECIMAL(10, 2))
   declare pricePerNight: string; // pg returns DECIMAL as string
 
+  @AllowNull(false)
+  @Column(DataType.INTEGER)
+  declare numberOfNights: number;
+
+  @AllowNull(false)
+  @Column(DataType.DECIMAL(10, 2))
+  declare totalPrice: string; // pg returns DECIMAL as string
+
   @BelongsTo(() => Booking, { foreignKey: 'bookingId', as: 'booking' })
   declare booking?: Booking;
 

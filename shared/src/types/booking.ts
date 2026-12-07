@@ -37,6 +37,7 @@ export interface BookingRoom {
  */
 export interface Booking {
   id: number;
+  bookingNumber?: string;
   userId: number;
   hotelId: number;
   checkInDate: string; // ISO date string

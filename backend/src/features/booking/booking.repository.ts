@@ -1,6 +1,6 @@
 import { BaseRepository } from '@/common/base.repository';
 import Booking from '@/features/booking/models/Booking';
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 
 /**
  * Booking repository for booking operations
@@ -43,8 +43,13 @@ export class BookingRepository extends BaseRepository<Booking> {
    * Find bookings for a hotel that overlap a given date range (excluding cancelled)
    * overlap = NOT (existing checkout <= requested checkin OR existing checkin >= requested checkout)
    */
-  async findOverlappingBookings(hotelId: number, checkInDate: string | Date, checkOutDate: string | Date): Promise<Booking[]> {
-    return this.findAll({
+  async findOverlappingBookings(
+    hotelId: number,
+    checkInDate: string | Date,
+    checkOutDate: string | Date,
+    transaction?: Transaction
+  ): Promise<Booking[]> {
+    return Booking.findAll({
       where: {
         hotelId,
         status: { [Op.notIn]: ['cancelled'] },
@@ -56,6 +61,7 @@ export class BookingRepository extends BaseRepository<Booking> {
         },
       },
       include: [{ association: 'bookingRooms', include: [{ association: 'assignments' }] }],
+      transaction,
     });
   }
 
