@@ -1,1 +1,9 @@
-export { authApi, useLoginMutation, useRegisterMutation, useRefreshMutation, useGetProfileMutation } from './authApi';
+export {
+  authApi,
+  useLoginMutation,
+  useRegisterMutation,
+  useVerifyEmailMutation,
+  useResendVerificationOtpMutation,
+  useRefreshMutation,
+  useGetProfileMutation,
+} from './authApi';

@@ -28,6 +28,7 @@ const MyHotel = lazy(() => import('@features/owner/pages/MyHotelPage'));
 const AcceptInvite = lazy(() => import('@features/owner/pages/AcceptInvitePage'));
 const HotelRequestsPage = lazy(() => import('@/features/admin/pages/HotelRequestsPage'));
 const ProfilePage = lazy(() => import('@features/auth/pages/ProfilePage'));
+const VerifyEmailPage = lazy(() => import('@features/auth/pages/VerifyEmailPage'));
 const MyBookings = lazy(() => import('@features/bookings/pages/MyBookings'));
 
 function App() {
@@ -80,6 +81,7 @@ function App() {
                 <MyBookings />
               </RequireAuth>
             } />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/accept-invite" element={<AcceptInvite />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="*" element={<div>Page not found</div>} />

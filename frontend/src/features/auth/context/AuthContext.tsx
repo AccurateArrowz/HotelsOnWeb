@@ -1,5 +1,5 @@
-import { createContext, ReactNode } from 'react';
-import type { User } from '@hotelsonweb/shared';
+import { createContext } from 'react';
+import type { AuthResponse, OtpChallengeResponse, User } from '@hotelsonweb/shared';
 
 export interface AuthContextValue {
   user: User | null;
@@ -7,9 +7,13 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   isLoginLoading: boolean;
   isRegisterLoading: boolean;
+  isVerifyEmailLoading: boolean;
+  isResendOtpLoading: boolean;
   isRestoringSession: boolean;
-  login: (email: string, password: string) => Promise<any>;
-  register: (userData: any) => Promise<any>;
+  login: (email: string, password: string) => Promise<AuthResponse>;
+  register: (userData: any) => Promise<OtpChallengeResponse>;
+  verifyEmail: (email: string, otp: string) => Promise<AuthResponse>;
+  resendVerificationOtp: (email: string) => Promise<OtpChallengeResponse>;
   logout: () => Promise<void>;
   // TODO: hasPermission is called in RoleBasedComponents but not defined here
   hasPermission?: (permission: string) => boolean;

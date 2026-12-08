@@ -1,5 +1,6 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Spinner from '@shared/components/Spinner';
 import { getAuthErrorMessage } from '../getAuthErrorMessage';
@@ -44,6 +45,7 @@ function getPasswordStrength(password: string): StrengthResult {
 
 // Component
 const SignupForm = ({ onSuccess, onSwitchToLogin }: SignupFormProps) => {
+  const navigate = useNavigate();
   const { register: registerUser, isRegisterLoading } = useAuth();
 
   const {
@@ -74,7 +76,7 @@ const SignupForm = ({ onSuccess, onSwitchToLogin }: SignupFormProps) => {
 
   const onSubmit = async (data: SignupFormValues) => {
     try {
-      await registerUser({
+      const challenge = await registerUser({
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
@@ -83,6 +85,13 @@ const SignupForm = ({ onSuccess, onSwitchToLogin }: SignupFormProps) => {
         password: data.password,
       });
       onSuccess?.();
+      const targetEmail = challenge?.email || data.email;
+      navigate(`/verify-email?email=${encodeURIComponent(targetEmail)}`, {
+        state: {
+          email: targetEmail,
+          expiresInSeconds: challenge?.expiresInSeconds,
+        },
+      });
     } catch (err: any) {
       const message = getAuthErrorMessage(
         err,

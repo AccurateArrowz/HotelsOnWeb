@@ -2,7 +2,13 @@ import { baseApi } from '@app/store/baseApi';
 import {
   type SignupFormValues,
 } from '../schemas/signupForm.schema';
-import { AuthResponse } from '@hotelsonweb/shared';
+import type {
+  AuthResponse,
+  OtpChallengeResponse,
+  ResendVerificationOtpInput,
+  VerifyEmailOtpInput,
+} from '@hotelsonweb/shared';
+
 interface LoginRequest {
   email: string;
   password: string;
@@ -16,6 +22,7 @@ interface ProfileResponse {
   firstName: string;
   lastName: string;
   phone?: string;
+  isEmailVerified?: boolean;
   role: string;
 }
 
@@ -29,13 +36,29 @@ export const authApi = baseApi.injectEndpoints({
       }),
       transformResponse: (response: { data: AuthResponse }) => response.data,
     }),
-    register: builder.mutation<AuthResponse, SignupRequest>({
+    register: builder.mutation<OtpChallengeResponse, SignupRequest>({
       query: (body) => ({
         url: '/auth/register',
         method: 'POST',
         body,
       }),
+      transformResponse: (response: { data: OtpChallengeResponse }) => response.data,
+    }),
+    verifyEmail: builder.mutation<AuthResponse, VerifyEmailOtpInput>({
+      query: (body) => ({
+        url: '/auth/verify-email',
+        method: 'POST',
+        body,
+      }),
       transformResponse: (response: { data: AuthResponse }) => response.data,
+    }),
+    resendVerificationOtp: builder.mutation<OtpChallengeResponse, ResendVerificationOtpInput>({
+      query: (body) => ({
+        url: '/auth/resend-verification-otp',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response: { data: OtpChallengeResponse }) => response.data,
     }),
     refresh: builder.mutation<AuthResponse, void>({
       query: () => ({
@@ -54,4 +77,11 @@ export const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useRefreshMutation, useGetProfileMutation } = authApi;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useVerifyEmailMutation,
+  useResendVerificationOtpMutation,
+  useRefreshMutation,
+  useGetProfileMutation,
+} = authApi;

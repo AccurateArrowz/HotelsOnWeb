@@ -1,5 +1,12 @@
 import { useState, useEffect, useRef, ReactNode } from 'react';
-import { useLoginMutation, useRegisterMutation, useRefreshMutation, useGetProfileMutation } from '../api';
+import {
+  useLoginMutation,
+  useRegisterMutation,
+  useVerifyEmailMutation,
+  useResendVerificationOtpMutation,
+  useRefreshMutation,
+  useGetProfileMutation,
+} from '../api';
 import { AuthContext, type AuthContextValue } from './AuthContext';
 import { useAppDispatch } from '@app/store/hooks';
 import { setAccessToken, clearAccessToken } from '../authSlice';
@@ -28,6 +35,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const [loginMutation, { isLoading: isLoginLoading }] = useLoginMutation();
   const [registerMutation, { isLoading: isRegisterLoading }] = useRegisterMutation();
+  const [verifyEmailMutation, { isLoading: isVerifyEmailLoading }] = useVerifyEmailMutation();
+  const [resendOtpMutation, { isLoading: isResendOtpLoading }] = useResendVerificationOtpMutation();
   const [refreshMutation] = useRefreshMutation();
   const [getProfileMutation] = useGetProfileMutation();
   const [isRestoringSession, setIsRestoringSession] = useState(true);
@@ -110,7 +119,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const register = async (userData: any) => {
     try {
-      const response = await registerMutation(userData).unwrap();
+      return await registerMutation(userData).unwrap();
+    } catch (error) {
+      console.error('Registration failed:', error);
+      throw error;
+    }
+  };
+
+  const verifyEmail = async (email: string, otp: string) => {
+    try {
+      const response = await verifyEmailMutation({ email, otp }).unwrap();
       setUser(response.user);
       if (response.accessToken) {
         setAccessTokenState(response.accessToken);
@@ -118,7 +136,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
       return response;
     } catch (error) {
-      console.error('Registration failed:', error);
+      console.error('Email verification failed:', error);
+      throw error;
+    }
+  };
+
+  const resendVerificationOtp = async (email: string) => {
+    try {
+      return await resendOtpMutation({ email }).unwrap();
+    } catch (error) {
+      console.error('Resend verification OTP failed:', error);
       throw error;
     }
   };
@@ -153,10 +180,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     accessToken,
     isLoginLoading,
     isRegisterLoading,
+    isVerifyEmailLoading,
+    isResendOtpLoading,
     isRestoringSession,
     isAuthenticated: !!user,
     login,
     register,
+    verifyEmail,
+    resendVerificationOtp,
     logout,
   };
 
