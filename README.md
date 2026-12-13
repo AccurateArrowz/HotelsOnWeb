@@ -62,7 +62,7 @@ A full-stack hotel booking platform connecting travelers with accommodations. Bu
 | React Hook Form | Form handling with Zod validation |
 | Recharts | Data visualization for dashboards |
 | Lucide React | Icon library |
-| Jest + React Testing Library | Unit testing |
+| Vitest + React Testing Library | Unit testing |
 
 ### Backend
 | Technology | Purpose |
@@ -72,6 +72,7 @@ A full-stack hotel booking platform connecting travelers with accommodations. Bu
 | Sequelize ORM | PostgreSQL abstraction |
 | PostgreSQL | Relational database (hosted on Neon) |
 | JWT (jsonwebtoken) | Authentication tokens |
+| Vitest | Unit testing |
 | bcryptjs | Password hashing |
 | express-validator | Request validation |
 | ImageKit | Image upload and optimization |
@@ -115,6 +116,10 @@ HotelsOnWeb/
 │   │   ├── features/        # Domain-driven modules (auth, hotels, bookings, etc.)
 │   │   ├── shared/          # Reusable UI components, hooks, and utilities
 │   │   └── services/        # External service configurations
+│   └── package.json
+│
+├── shared/                   # Shared TypeScript types and validation schemas
+│   ├── src/
 │   └── package.json
 │
 ├── backend/                  # Express API (Node.js)
@@ -243,7 +248,7 @@ Full API documentation: [`backend/README.md`](./backend/README.md)
 ```bash
 npm run dev       # Start dev server
 npm run build     # Production build
-npm run test      # Run Jest tests
+npm run test      # Run Vitest tests
 npm run lint      # ESLint check
 ```
 
