@@ -19,6 +19,8 @@ const StatusBadge = ({ status, type = 'room' }: StatusBadgeProps) => {
   };
 
   const bookingStatusConfig: Record<string, StatusConfig> = {
+    pending: { label: 'Pending', className: 'status-upcoming' },
+    confirmed: { label: 'Confirmed', className: 'status-active' },
     active: { label: 'Active', className: 'status-active' },
     upcoming: { label: 'Upcoming', className: 'status-upcoming' },
     checkout: { label: 'Check-out', className: 'status-checkout' },

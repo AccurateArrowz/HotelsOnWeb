@@ -172,6 +172,7 @@ const InviteStaff = ({ hotelId }: InviteStaffProps) => {
         </button>
       </div>
 
+      {/*
       <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
         <h3 className="text-lg font-semibold text-slate-900 mb-6">New Invitation</h3>
 
@@ -223,6 +224,7 @@ const InviteStaff = ({ hotelId }: InviteStaffProps) => {
           {isCreating ? <Spinner size="sm" /> : 'Send Invitation'}
         </button>
       </div>
+      */}
 
       <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-sm">
         <h3 className="text-lg font-semibold text-slate-900 mb-4">Pending Invitations</h3>
@@ -277,7 +279,7 @@ const InviteStaff = ({ hotelId }: InviteStaffProps) => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={handleCloseModal}>
+        <div className="fixed inset-0 bg-white/70 flex items-center justify-center z-50" onClick={handleCloseModal}>
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-6 border-b border-slate-200">
               <h3 className="text-lg font-semibold text-slate-900">Send Staff Invitation</h3>

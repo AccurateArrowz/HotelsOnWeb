@@ -2,6 +2,8 @@ import { useState, ReactNode } from 'react';
 import { Hotel } from '@hotelsonweb/shared';
 import { Loading, TryAgainButton } from '@shared/components';
 import { getApiErrorMessage } from '@shared/utils/getApiErrorMessage';
+import { useGetHotelBookingsQuery, type Booking } from '@features/bookings/api';
+import StatusBadge from '@features/owner/components/StatusBadge';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -136,45 +138,96 @@ const OverviewSection = (): ReactNode => (
   </div>
 );
 
-const BookingsSection = (): ReactNode => (
-  <section className="table-section" aria-labelledby="bookings-title">
-    <div className="section-header">
-      <h2 id="bookings-title">Recent Bookings</h2>
-      <div className="section-actions">
-        <button className="btn btn-outline">
-          <Filter size={16} style={{ marginRight: '0.5rem' }} aria-hidden="true" />
-          Filter
-        </button>
-        <button className="btn btn-primary">
-          <Plus size={16} style={{ marginRight: '0.5rem' }} aria-hidden="true" />
-          New Booking
-        </button>
+const formatBookingDate = (date: string): string =>
+  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(date));
+
+const BookingsSection = ({ hotelId }: ContentComponentProps): ReactNode => {
+  const parsedHotelId = hotelId === undefined ? undefined : Number(hotelId);
+  const {
+    data: bookings = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useGetHotelBookingsQuery(parsedHotelId ?? 0, {
+    skip: parsedHotelId === undefined || !Number.isSafeInteger(parsedHotelId) || parsedHotelId <= 0,
+    pollingInterval: 30_000,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+    skipPollingIfUnfocused: true,
+  });
+
+  const contentMessage = isLoading
+    ? 'Loading bookings…'
+    : error && bookings.length === 0
+      ? getApiErrorMessage(error, 'Failed to load bookings')
+      : bookings.length === 0
+        ? 'No bookings yet.'
+        : null;
+
+  return (
+    <section className="table-section" aria-labelledby="bookings-title" aria-busy={isFetching}>
+      <div className="section-header">
+        <h2 id="bookings-title">Recent Bookings</h2>
+        <div className="section-actions">
+          <button className="btn btn-outline">
+            <Filter size={16} style={{ marginRight: '0.5rem' }} aria-hidden="true" />
+            Filter
+          </button>
+          <button className="btn btn-primary">
+            <Plus size={16} style={{ marginRight: '0.5rem' }} aria-hidden="true" />
+            New Booking
+          </button>
+        </div>
       </div>
-    </div>
-    <div className="table-container shadow-sm">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Booking ID</th>
-            <th scope="col">Guest</th>
-            <th scope="col">Room</th>
-            <th scope="col">Check-in</th>
-            <th scope="col">Check-out</th>
-            <th scope="col">Status</th>
-            <th scope="col">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colSpan={7} className="text-center py-8 text-gray-500">
-              Bookings integration coming soon...
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-);
+      {error && bookings.length > 0 && (
+        <div role="status" className="text-gray-500">
+          Showing the latest available bookings. Could not refresh right now.{' '}
+          <TryAgainButton onClick={() => void refetch()} label="Retry" />
+        </div>
+      )}
+      <div className="table-container shadow-sm">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Booking ID</th>
+              <th scope="col">Room</th>
+              <th scope="col">Check-in</th>
+              <th scope="col">Check-out</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {contentMessage ? (
+              <tr>
+                <td colSpan={5} className="text-center py-8 text-gray-500">
+                  {error ? (
+                    <>
+                      <p role="alert">{contentMessage}</p>
+                      <TryAgainButton onClick={() => void refetch()} />
+                    </>
+                  ) : contentMessage}
+                </td>
+              </tr>
+            ) : bookings.map((booking: Booking) => (
+              <tr key={booking.id}>
+                <td>{booking.bookingNumber}</td>
+                <td>
+                  {booking.bookingRooms?.length
+                    ? booking.bookingRooms.map((room) => `${room.quantity} × ${room.roomType?.name ?? 'Room'}`).join(', ')
+                    : '—'}
+                </td>
+                <td>{formatBookingDate(booking.checkInDate)}</td>
+                <td>{formatBookingDate(booking.checkOutDate)}</td>
+                <td><StatusBadge status={booking.status} type="booking" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+};
 
 interface PlaceholderSectionProps {
   title: string;

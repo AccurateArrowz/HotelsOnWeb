@@ -36,6 +36,22 @@ export class AuthController {
     this.otpService = new OtpService();
   }
 
+  private toAuthUser(user: User): AuthResponse['user'] {
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      isEmailVerified: user.isEmailVerified,
+      emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+      createdAt: user.createdAt.toISOString(),
+      updatedAt: user.updatedAt.toISOString(),
+      role: user.role?.name === 'admin' ? 'admin' : 'user',
+      managesHotels: (user.hotelOwners?.length ?? 0) > 0,
+    };
+  }
+
   private async deliverOtpEmail(
     sendFn: () => Promise<{ success: boolean; error?: string }>,
     email: string,
@@ -83,11 +99,11 @@ export class AuthController {
       throw HttpError.conflict('Email already registered');
     }
 
-    // Map role string to roleId (user=1) //admin should not be registered from the ui
+    // Map role string to roleId (user=1) //admin would not be registered from the ui
     const roleMap: Record<string, number> = {
       user: 1,
     };
-    const roleId = roleMap[role || 'user'] ?? 1;
+    const roleId = roleMap[role || 'user'];
 
     // Hash password before storing in pending OTP payload so plaintext is never persisted
     const passwordHash = await bcrypt.hash(password, 12);
@@ -168,16 +184,8 @@ export class AuthController {
     return ApiResponseHandler.created(
       res,
       {
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          isEmailVerified: user.isEmailVerified,
-          role: 'user',
-        },
+        user: this.toAuthUser(user),
         accessToken,
-        managesHotel: false,
       },
       'Email verified and account created successfully'
     );
@@ -346,21 +354,8 @@ export class AuthController {
     const accessToken = this.authService.generateToken(user);
     const refreshToken = await this.authService.generateRefreshToken(user.id);
     this.setRefreshTokenCookie(res, refreshToken);
-    const managesHotels = (user.hotelOwners?.length ?? 0) > 0;
-
     return ApiResponseHandler.success<AuthResponse>(res, {
-      user: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        phone: user.phone,
-        isEmailVerified: user.isEmailVerified,
-        createdAt: user.createdAt.toISOString(),
-        updatedAt: user.updatedAt.toISOString(),
-        role: user.role?.name === 'admin' ? 'admin' : 'user',
-        managesHotels,
-      },
+      user: this.toAuthUser(user),
       accessToken,
     });
   });
@@ -379,7 +374,12 @@ export class AuthController {
     const decoded = await this.authService.verifyRefreshToken(refreshToken);
 
     // Get user
-    const user = await User.findByPk(decoded.userId);
+    const user = await User.findByPk(decoded.userId, {
+      include: [
+        { association: 'role' },
+        { association: 'hotelOwners', attributes: ['id'], required: false },
+      ],
+    });
     if (!user) {
       throw HttpError.unauthorized('User not found');
     }
@@ -387,7 +387,8 @@ export class AuthController {
     // Generate new access token
     const newAccessToken = this.authService.generateToken(user);
 
-    return ApiResponseHandler.success(res, {
+    return ApiResponseHandler.success<AuthResponse>(res, {
+      user: this.toAuthUser(user),
       accessToken: newAccessToken,
     });
   });

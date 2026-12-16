@@ -2,6 +2,7 @@ export {
   bookingsApi,
   useGetUserBookingsQuery,
   useLazyGetUserBookingsQuery,
+  useGetHotelBookingsQuery,
   useGetBookingByIdQuery,
   useCreateBookingMutation,
   useProcessPaymentMutation,

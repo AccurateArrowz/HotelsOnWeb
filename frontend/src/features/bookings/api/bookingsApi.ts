@@ -107,6 +107,16 @@ export const bookingsApi = baseApi.injectEndpoints({
       },
     }),
 
+    getHotelBookings: builder.query<Booking[], number>({
+      query: (hotelId) => `/bookings/hotel/${hotelId}`,
+      transformResponse: (response: { data: Booking[] }) => response.data,
+      providesTags: (result, _error, hotelId) => [
+        'Booking',
+        { type: 'Booking', id: `HOTEL-${hotelId}` },
+        ...(result ?? []).map((booking) => ({ type: 'Booking' as const, id: booking.id })),
+      ],
+    }),
+
     getBookingById: builder.query<Booking, number>({
       query: (id) => `/bookings/${id}`,
       transformResponse: (response: { data: Booking }) => response.data,
@@ -151,6 +161,7 @@ export const bookingsApi = baseApi.injectEndpoints({
 export const {
   useGetUserBookingsQuery,
   useLazyGetUserBookingsQuery,
+  useGetHotelBookingsQuery,
   useGetBookingByIdQuery,
   useCreateBookingMutation,
   useProcessPaymentMutation,
